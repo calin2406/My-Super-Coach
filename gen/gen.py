@@ -13,9 +13,10 @@ spec.json:
      ["https://images.pexels.com/photos/ID/pexels-photo-ID.jpeg", "..."],
      ...
   ],
-  "crop": {"2b": [x0,y0,x1,y1]}            # opcional: recorte de uma foto (par 2, lado mau)
+  "crop": {"2b": [x0,y0,x1,y1]},           # opcional: recorte de uma foto (par 2, lado mau)
+  "ano": 2027                              # capa: BOM + ano 🚀 / MAU + ano-1 😢
 }
-Fotos: URL (Pexels/Unsplash/Pixabay) ou caminho local. Saida: 01.jpg..06.jpg + preview.jpg
+Fotos: URL (Pexels/Unsplash/Pixabay) ou caminho local. Saida: 01.jpg..06.jpg (Instagram/TikTok 4:5), fb/01.jpg..06.jpg (Facebook, quadradas com margem branca) + preview.jpg
 """
 import os, sys, json, math, io, urllib.request
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -86,6 +87,18 @@ def word(t, size=140):
     for i, l in enumerate(lines): T(dd, l, f, w // 2, 10 + i * (f.size + 20))
     return im.crop(im.getbbox())
 
+def cover_block(t, size, year, color, emoji):
+    w0 = word(t, size); yf = font('xb', 96); d = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    yw = int(d.textlength(year, font=yf)); e = em(emoji, 100)
+    w = max(w0.width, yw + 20 + 100); h = w0.height + 30 + 110
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); im.alpha_composite(w0, ((w - w0.width) // 2, 0))
+    x = (w - (yw + 20 + 100)) // 2; ImageDraw.Draw(im).text((x, w0.height + 30), year, font=yf, fill=color)
+    im.alpha_composite(e, (x + yw + 20, w0.height + 30)); return im
+
+def fb_square(src, dst):
+    im = Image.open(src); s = 1080 / im.height; im = im.resize((int(im.width * s), 1080), Image.LANCZOS)
+    bg = Image.new('RGB', (1080, 1080), 'white'); bg.paste(im, ((1080 - im.width) // 2, 0)); bg.save(dst, quality=94)
+
 def appicon(size):
     ic = Image.open(os.path.join(A, 'emoji', 'appicon.png')).convert('RGBA').resize((size, size), Image.LANCZOS)
     m = Image.new('L', (size, size), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, size - 1, size - 1), radius=size // 5, fill=255)
@@ -128,11 +141,15 @@ def run(spec):
     boy, weak = (('musculado', 'desnutrido') if spec.get('genero', 'homem') == 'homem' else ('mulher-em-forma', 'mulher-cansada'))
     crop = spec.get('crop', {}); S = 470
     fs = fit(spec['capa'])
-    slide(os.path.join(out, '01.jpg'), word(spec['capa'][0], fs), word(spec['capa'][1], fs), boy, weak, (False, False))
+    ano = spec.get('ano', 2027)
+    slide(os.path.join(out, '01.jpg'), cover_block(spec['capa'][0], fs, str(ano), (22, 163, 74), 'rocket_3d'),
+          cover_block(spec['capa'][1], fs, str(ano - 1), (220, 38, 38), 'crying_face_3d'), boy, weak, (False, False))
     for i, (g, b) in enumerate(spec['pares'], 2):
         slide(os.path.join(out, f'{i:02d}.jpg'), card(g, S, crop.get(f'{i}g')), card(b, S, crop.get(f'{i}b')), boy, weak)
     n = len(spec['pares']) + 2
     slide(os.path.join(out, f'{n:02d}.jpg'), top_block(), apps10(), boy, weak, (False, False))
+    os.makedirs(os.path.join(out, 'fb'), exist_ok=True)
+    for i in range(1, n + 1): fb_square(os.path.join(out, f'{i:02d}.jpg'), os.path.join(out, 'fb', f'{i:02d}.jpg'))
     ims = [Image.open(os.path.join(out, f'{i:02d}.jpg')).resize((270, 338)) for i in range(1, n + 1)]
     c = Image.new('RGB', (280 * n, 338), (200, 200, 200))
     for i, im in enumerate(ims): c.paste(im, (i * 280, 0))
