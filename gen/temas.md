@@ -17,3 +17,7 @@ Formato: capa BOM / MAU — 4 pares (foto boa | foto má) — alternar genero ho
 - Mulher: CONFIANTE / CANSADA — yoga, skincare, salada, pilates | bolachas, sofá, telemóvel, doces
 
 Regras das fotos: só Pexels, Unsplash ou Pixabay (livres para uso comercial). Nunca Google/Pinterest, nunca fotos de pessoas reais enviadas por terceiros, nunca imagens sexuais ou chocantes, nunca marcas visíveis em destaque.
+
+## Fotos próprias do Calin (criadas por ele, podem ser usadas)
+- gen/assets/fotos-calin/barriga-definida.jpg (bom) e gen/assets/fotos-calin/barriga-inchada.jpg (mau)
+- Usar como ÚLTIMO par (foto 5, "o resultado") num carrossel de comida ou hábitos na versão MULHER. Usar no máximo 1 vez por semana.
